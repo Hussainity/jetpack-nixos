@@ -113,7 +113,7 @@ makeScope final.newScope (self: {
 
   inherit (final.callPackages ./pkgs/optee {
     inherit (self) bspSrc gitRepos l4tMajorMinorPatchVersion l4tOlder l4tAtLeast uefi-firmware;
-  }) buildTOS buildOpteeTaDevKit opteeClient buildPkcs11Ta buildOpteeXtest;
+  }) buildTOS buildOpteeTaDevKit opteeClient buildPkcs11Ta buildOpteeXtest buildCccAesHello;
   genEkb = self.callPackage ./pkgs/optee/gen-ekb.nix { };
 
   flash-tools = self.callPackage ./pkgs/flash-tools { };

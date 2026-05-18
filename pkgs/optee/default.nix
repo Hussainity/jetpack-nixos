@@ -231,6 +231,32 @@ let
     '';
   };
 
+  buildCccAesHello = args: stdenv.mkDerivation {
+    pname = "ccc-aes-hello";
+    version = l4tMajorMinorPatchVersion;
+    src = nvopteeSrc;
+    patches = [ ./0001-nvoptee-no-install-makefile.patch ];
+    nativeBuildInputs = [ (buildPackages.python3.withPackages (p: [ p.cryptography ])) ];
+    enableParallelBuilding = true;
+    makeFlags = [
+      "-C optee/samples/ccc-aes-hello"
+      "CROSS_COMPILE=${stdenv.cc.targetPrefix}"
+      "TA_DEV_KIT_DIR=${buildOpteeTaDevKit args}/export-ta_arm64"
+      "OPTEE_CLIENT_EXPORT=${opteeClient}"
+      "O=$(PWD)/out"
+    ];
+    installPhase = ''
+      runHook preInstall
+
+      install -Dm755 -t $out/bin out/ca/ccc-aes-hello/nvccc-aes-hello
+      install -Dm755 out/ta/ccc-aes-hello/4d77f810-4e58-4283-8df0-0ef7d16f2b74.ta \
+        $out/4d77f810-4e58-4283-8df0-0ef7d16f2b74.ta
+
+      runHook postInstall
+    '';
+    meta.platforms = [ "aarch64-linux" ];
+  };
+
   buildOpteeDTB = lib.makeOverridable ({ socType, ... }:
     let
       flavor = lib.replaceStrings [ "t" ] [ "" ] socType;
@@ -368,5 +394,5 @@ let
     }.${socType};
 in
 {
-  inherit buildTOS buildOpteeTaDevKit opteeClient buildPkcs11Ta buildOpteeXtest;
+  inherit buildTOS buildOpteeTaDevKit opteeClient buildPkcs11Ta buildOpteeXtest buildCccAesHello;
 }

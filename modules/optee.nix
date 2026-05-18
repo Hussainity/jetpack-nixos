@@ -67,6 +67,14 @@ in
           Adds OP-TEE's xtest and related TA/Plugins
         '';
       };
+      cccAesHello = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Adds the ccc-aes-hello OP-TEE sample TA and client.
+        '';
+      };
+
 
       patches = mkOption {
         type = types.listOf types.path;
@@ -111,7 +119,8 @@ in
   config = mkIf config.hardware.nvidia-jetpack.enable {
     hardware.nvidia-jetpack.firmware.optee.supplicant.trustedApplications =
       lib.optional cfg.pkcs11Support pkgs.nvidia-jetpack.pkcs11Ta
-      ++ lib.optional cfg.xtest pkgs.nvidia-jetpack.opteeXtest;
+      ++ lib.optional cfg.xtest pkgs.nvidia-jetpack.opteeXtest
+      ++ lib.optional cfg.cccAesHello pkgs.nvidia-jetpack.cccAesHello;
 
     systemd.services.tee-supplicant =
       let
@@ -142,6 +151,8 @@ in
         wantedBy = [ "multi-user.target" ];
       };
 
-    environment.systemPackages = lib.optional cfg.xtest pkgs.nvidia-jetpack.opteeXtest;
+    environment.systemPackages =
+      lib.optional cfg.xtest pkgs.nvidia-jetpack.opteeXtest
+      ++ lib.optional cfg.cccAesHello pkgs.nvidia-jetpack.cccAesHello;
   };
 }
